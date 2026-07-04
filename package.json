@@ -1,0 +1,27 @@
+{
+  "name": "distributed-job-scheduler",
+  "version": "1.0.0",
+  "description": "A production-inspired distributed job scheduling platform",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node --experimental-sqlite server/index.js",
+    "worker": "node --experimental-sqlite server/workers/worker.js",
+    "seed": "node --experimental-sqlite server/db/seed.js",
+    "test": "node --experimental-sqlite --experimental-vm-modules node_modules/.bin/jest --runInBand"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "cron-parser": "^4.9.0",
+    "uuid": "^9.0.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express-validator": "^7.2.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}

@@ -1,0 +1,98 @@
+<svg width="900" height="620" viewBox="0 0 900 620" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Distributed Job Scheduler — System Architecture</title>
+<desc>Clients and worker processes talk to a stateless Express API over HTTP; the API is the only writer to a shared SQLite database (WAL mode); multiple worker processes poll the API to atomically claim and execute jobs, reporting results back through the same API.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#5B6472" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<rect width="900" height="620" fill="#0A0D12"/>
+
+<!-- ============ Clients row ============ -->
+<text x="40" y="36" font-family="Space Grotesk, sans-serif" font-size="13" fill="#8290A3" font-weight="600">CLIENTS</text>
+<g font-family="Space Grotesk, sans-serif">
+  <rect x="40" y="48" width="150" height="50" rx="8" fill="#161C25" stroke="#5B7FDB" stroke-width="1"/>
+  <text x="115" y="68" text-anchor="middle" font-size="13" fill="#E7ECF2" font-weight="600">Dashboard (SPA)</text>
+  <text x="115" y="84" text-anchor="middle" font-size="11" fill="#8290A3">HTML/CSS/JS</text>
+
+  <rect x="210" y="48" width="150" height="50" rx="8" fill="#161C25" stroke="#5B7FDB" stroke-width="1"/>
+  <text x="285" y="68" text-anchor="middle" font-size="13" fill="#E7ECF2" font-weight="600">CLI / 3rd-party</text>
+  <text x="285" y="84" text-anchor="middle" font-size="11" fill="#8290A3">REST clients</text>
+</g>
+
+<!-- arrows down to API -->
+<line x1="115" y1="98" x2="115" y2="140" stroke="#5B6472" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="285" y1="98" x2="285" y2="140" stroke="#5B6472" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<!-- ============ API layer ============ -->
+<rect x="40" y="150" width="500" height="150" rx="14" fill="#10151C" stroke="#232B37" stroke-width="1"/>
+<text x="60" y="176" font-family="Space Grotesk, sans-serif" font-size="13" fill="#E7ECF2" font-weight="700">Express API (stateless, horizontally scalable)</text>
+
+<g font-family="IBM Plex Mono, monospace">
+  <rect x="60" y="192" width="110" height="34" rx="6" fill="#161C25" stroke="#232B37"/>
+  <text x="115" y="213" text-anchor="middle" font-size="11" fill="#E7ECF2">auth / users</text>
+
+  <rect x="182" y="192" width="130" height="34" rx="6" fill="#161C25" stroke="#232B37"/>
+  <text x="247" y="213" text-anchor="middle" font-size="11" fill="#E7ECF2">projects / queues</text>
+
+  <rect x="324" y="192" width="90" height="34" rx="6" fill="#161C25" stroke="#232B37"/>
+  <text x="369" y="213" text-anchor="middle" font-size="11" fill="#E7ECF2">jobs</text>
+
+  <rect x="426" y="192" width="94" height="34" rx="6" fill="#161C25" stroke="#232B37"/>
+  <text x="473" y="213" text-anchor="middle" font-size="11" fill="#E7ECF2">workers</text>
+
+  <rect x="60" y="238" width="110" height="34" rx="6" fill="#161C25" stroke="#232B37"/>
+  <text x="115" y="259" text-anchor="middle" font-size="11" fill="#E7ECF2">DLQ</text>
+
+  <rect x="182" y="238" width="130" height="34" rx="6" fill="#161C25" stroke="#232B37"/>
+  <text x="247" y="259" text-anchor="middle" font-size="11" fill="#E7ECF2">dashboard stats</text>
+
+  <rect x="324" y="238" width="196" height="34" rx="6" fill="#0C1420" stroke="#5B7FDB"/>
+  <text x="422" y="259" text-anchor="middle" font-size="11" fill="#5B7FDB">jobService (claim / lifecycle)</text>
+</g>
+
+<!-- ============ Worker fleet ============ -->
+<text x="620" y="146" font-family="Space Grotesk, sans-serif" font-size="13" fill="#8290A3" font-weight="600">WORKER FLEET</text>
+<g font-family="Space Grotesk, sans-serif">
+  <rect x="620" y="158" width="240" height="42" rx="8" fill="#161C25" stroke="#4BA3C7" stroke-width="1"/>
+  <text x="740" y="184" text-anchor="middle" font-size="12" fill="#E7ECF2" font-weight="600">Worker process 1 (N concurrent jobs)</text>
+
+  <rect x="620" y="208" width="240" height="42" rx="8" fill="#161C25" stroke="#4BA3C7" stroke-width="1"/>
+  <text x="740" y="234" text-anchor="middle" font-size="12" fill="#E7ECF2" font-weight="600">Worker process 2 (N concurrent jobs)</text>
+
+  <rect x="620" y="258" width="240" height="42" rx="8" fill="#161C25" stroke="#4BA3C7" stroke-width="1"/>
+  <text x="740" y="284" text-anchor="middle" font-size="12" fill="#E7ECF2" font-weight="600">Worker process N …</text>
+</g>
+
+<!-- API <-> workers bidirectional (claim/report vs start/complete/fail) -->
+<line x1="540" y1="200" x2="615" y2="180" stroke="#4BA3C7" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="615" y1="230" x2="540" y2="215" stroke="#4BA3C7" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="545" y="172" font-family="IBM Plex Mono, monospace" font-size="10" fill="#4BA3C7">POST /claim, /start</text>
+<text x="545" y="248" font-family="IBM Plex Mono, monospace" font-size="10" fill="#4BA3C7">POST /complete, /fail</text>
+
+<!-- ============ Database ============ -->
+<line x1="290" y1="300" x2="290" y2="345" stroke="#5B6472" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="120" y="355" width="340" height="90" rx="14" fill="#10151C" stroke="#8B6FE8" stroke-width="1"/>
+<text x="290" y="382" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" fill="#E7ECF2" font-weight="700">SQLite (WAL mode)</text>
+<text x="290" y="402" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8290A3">BEGIN IMMEDIATE transactions serialize</text>
+<text x="290" y="418" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#8290A3">concurrent job claims — no double-execution</text>
+
+<!-- ============ Recurring / cron note ============ -->
+<rect x="620" y="330" width="240" height="70" rx="10" fill="#161C25" stroke="#D98E3E" stroke-width="1"/>
+<text x="740" y="356" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" fill="#E7ECF2" font-weight="600">Recurring jobs</text>
+<text x="740" y="374" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#8290A3">next_run_at advances on each</text>
+<text x="740" y="388" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#8290A3">completion — no separate cron daemon</text>
+
+<line x1="740" y1="300" x2="740" y2="325" stroke="#D98E3E" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<!-- ============ Legend / notes ============ -->
+<text x="40" y="480" font-family="Space Grotesk, sans-serif" font-size="12" fill="#8290A3" font-weight="600">How a job moves through the system</text>
+<g font-family="IBM Plex Mono, monospace" font-size="11" fill="#8290A3">
+  <text x="40" y="504">1. Client POSTs /api/jobs → row inserted with status='queued' (or 'scheduled').</text>
+  <text x="40" y="524">2. Worker POSTs /workers/:id/claim → jobService.claimJobs runs inside BEGIN IMMEDIATE,</text>
+  <text x="58" y="542">   selecting the highest-priority runnable job(s) per queue and marking them 'claimed' atomically.</text>
+  <text x="40" y="562">3. Worker POSTs /start, executes the job's handler locally, then POSTs /complete or /fail.</text>
+  <text x="40" y="582">4. On failure: retry with backoff (fixed/linear/exponential) until max_retries, then move to the DLQ.</text>
+</g>
+</svg>
